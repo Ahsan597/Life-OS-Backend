@@ -141,6 +141,19 @@ All routes are under `/api/v1` and need `Authorization: Bearer <accessToken>`.
 - Each reminder has a unique `dedupeKey` (`daily_reminder:<date>`), so a repeated or concurrent run (e.g. two servers) can't notify twice, and only the run that created it sends the email.
 - Email is a placeholder: `MAIL_TRANSPORT=log` writes the email to the log instead of sending it. A real provider plugs into `src/services/mailer.js` without changing callers.
 
+## API (AI reports)
+
+| Method | Route                 | Notes                                                                                                                                                                                                  |
+| ------ | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| GET    | `/ai/reports`         | `{ available, enabled, reports: { daily, weekly, monthly } }` with the saved report or `null` for each. Never calls the AI                                                                             |
+| POST   | `/ai/reports/:period` | `daily\|weekly\|monthly`, body `{ regenerate?: boolean }`. Returns `{ report }`: 200 for the saved one, 201 for a new one. 403 not opted in, 422 nothing logged, 429 limit reached, 502/503 AI failure |
+
+- Reports cover the last **finished** day, ISO week or calendar month in the user's timezone, compared with the period before. Each is saved, so it costs one AI call however often it is opened.
+- All numbers are calculated in `src/services/ai/reportFacts.js`; the model only explains them. `stats` in the response never pass through the AI.
+- Opt-in per user: `PATCH /users/me` with `{ preferences: { aiReportsEnabled: true } }`. Habit titles and numbers are then sent to the provider; names, emails, ids and notes never are.
+- `AI_PROVIDER` is `none` (default, off), `fake` (placeholder text, no key or tokens, refused in production) or `groq` (needs `GROQ_API_KEY`). Providers share one small interface, see `src/services/ai/provider.js`.
+- Limit: 10 AI calls per user per hour; reopening a saved report is free.
+
 ### Security
 
 - `helmet` security headers; `Cache-Control: no-store` on every API response; CORS limited to `CORS_ORIGIN` (required in production).

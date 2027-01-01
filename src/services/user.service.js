@@ -12,6 +12,7 @@ function toPublicUser(user) {
       remindersEnabled: user.remindersEnabled,
       reminderTime: user.reminderTime,
       emailReminders: user.emailReminders,
+      aiReportsEnabled: user.aiReportsEnabled,
     },
   };
 }
@@ -36,7 +37,7 @@ async function getProfile(userId) {
 }
 
 /**
- * Profile (name, timezone) and notification preferences share one update.
+ * Profile (name, timezone) and preferences share one update.
  * Changing the timezone only affects dates resolved from now on: existing
  * logs and check-ins keep the day they were saved under.
  */

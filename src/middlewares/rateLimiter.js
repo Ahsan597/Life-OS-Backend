@@ -52,4 +52,16 @@ const exportLimiter = createRateLimiter({
   message: "Export limit reached, please try again later",
 });
 
-module.exports = { createRateLimiter, apiLimiter, authLimiter, exportLimiter };
+// AI reports, per user. Only requests that reached the AI count (a new report,
+// or a failed attempt), so reopening a saved report is never limited. Keeps
+// one user from using up the provider quota everyone shares.
+const aiReportLimiter = createRateLimiter({
+  windowMs: 60 * MINUTE,
+  limit: 10,
+  keyGenerator: (req) => `user:${req.user.id}`,
+  skipSuccessfulRequests: true,
+  requestWasSuccessful: (req, res) => res.statusCode !== 201 && res.statusCode < 500,
+  message: "AI report limit reached, please try again later",
+});
+
+module.exports = { createRateLimiter, apiLimiter, authLimiter, exportLimiter, aiReportLimiter };

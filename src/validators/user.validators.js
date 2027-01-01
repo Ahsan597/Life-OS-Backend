@@ -8,6 +8,8 @@ const preferencesSchema = z.object({
   remindersEnabled: z.boolean().optional(),
   reminderTime: timeOfDay.optional(),
   emailReminders: z.boolean().optional(),
+  // Consent to send habit data to the AI provider.
+  aiReportsEnabled: z.boolean().optional(),
 });
 
 const updateProfileSchema = z

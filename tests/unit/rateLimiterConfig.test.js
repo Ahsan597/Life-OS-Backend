@@ -18,7 +18,7 @@ function loadLimiters() {
 }
 
 describe("configured rate limiters", () => {
-  const { apiLimiter, exportLimiter } = loadLimiters();
+  const { apiLimiter, exportLimiter, aiReportLimiter } = loadLimiters();
 
   it("the API limiter exempts health checks", async () => {
     const app = express();
@@ -52,5 +52,26 @@ describe("configured rate limiters", () => {
 
     // Same IP, different user: unaffected.
     expect((await exportAs("2")).status).toBe(200);
+  });
+
+  it("the AI limiter counts only requests that reached the AI", async () => {
+    const app = express();
+    app.get(
+      "/report/:status",
+      (req, res, next) => {
+        req.user = { id: 1n };
+        next();
+      },
+      aiReportLimiter,
+      (req, res) => res.status(Number(req.params.status)).json({})
+    );
+    app.use(errorHandler);
+    const ask = async (status) => (await request(app).get(`/report/${status}`)).status;
+
+    // Saved reports, missing data: free.
+    for (let i = 0; i < 12; i++) expect(await ask(i % 2 ? 200 : 422)).not.toBe(429);
+    // New reports and failed attempts: counted.
+    for (let i = 0; i < 10; i++) expect(await ask(i % 2 ? 201 : 502)).not.toBe(429);
+    expect(await ask(201)).toBe(429);
   });
 });
