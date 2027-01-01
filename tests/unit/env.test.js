@@ -36,6 +36,7 @@ describe("env config", () => {
       schedulerEnabled: true,
       trustProxy: 1,
       mail: { transport: "log" },
+      ai: { provider: "none" },
       jwt: { accessExpiresIn: "15m", refreshExpiresIn: "7d" },
     });
   });
@@ -53,6 +54,12 @@ describe("env config", () => {
       "equal JWT secrets",
       { ...VALID, JWT_REFRESH_SECRET: VALID.JWT_ACCESS_SECRET },
       /must be different/,
+    ],
+    ["groq without a key", { ...VALID, AI_PROVIDER: "groq" }, /GROQ_API_KEY/],
+    [
+      "fake AI in production",
+      { ...VALID, NODE_ENV: "production", CORS_ORIGIN: "http://a.test", AI_PROVIDER: "fake" },
+      /not allowed in production/,
     ],
     ["production without CORS_ORIGIN", { ...VALID, NODE_ENV: "production" }, /CORS_ORIGIN/],
   ])("fails fast on %s", (_, vars, message) => {

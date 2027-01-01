@@ -213,6 +213,29 @@ notifications
   deleted by the notification-cleanup job.
 
 --------------------------------------------------------------------------
+AI REPORTS - BUILT
+--------------------------------------------------------------------------
+
+users (column added)
+  ai_reports_enabled BOOLEAN NOT NULL DEFAULT FALSE  -- opt-in consent
+
+ai_reports
+  id                BIGINT PK AUTO_INCREMENT
+  user_id           BIGINT FK -> users.id (CASCADE)
+  period            ENUM('daily','weekly','monthly') NOT NULL
+  period_start      DATE NOT NULL
+  period_end        DATE NOT NULL
+  content           JSON NOT NULL      -- headline, summary, stats, suggestions
+  provider          VARCHAR(20) NOT NULL    -- 'groq', or 'fake' (placeholder)
+  model             VARCHAR(100) NOT NULL
+  input_tokens, output_tokens, latency_ms   INT NOT NULL  -- usage tracking
+  created_at, updated_at   DATETIME NOT NULL
+  UNIQUE (user_id, period, period_start)
+
+  Derived data, but stored: unlike correlations, generating it again costs
+  an AI call and would give different wording each time.
+
+--------------------------------------------------------------------------
 FUTURE TABLE (conversational assistant logging - see future_plannings.txt)
 --------------------------------------------------------------------------
 
@@ -237,6 +260,7 @@ users            1---N  insights
 users            1---N  recommendations
 users            1---N  predictions
 users            1---N  notifications
+users            1---N  ai_reports
 users            1---N  assistant_messages
 habits           1---N  habit_logs
 life_areas       1---N  habits          (optional link)

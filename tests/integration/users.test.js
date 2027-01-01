@@ -70,6 +70,7 @@ describe("Users API", () => {
       remindersEnabled: false,
       reminderTime: "07:30",
       emailReminders: true,
+      aiReportsEnabled: false,
     });
   });
 

@@ -55,6 +55,7 @@ async function main() {
       reminderTime: "20:00",
       emailReminders: false,
       lastReminderOn: null,
+      aiReportsEnabled: false,
     },
   });
 
@@ -62,6 +63,7 @@ async function main() {
   await prisma.$transaction([
     prisma.recommendation.deleteMany({ where: { userId: user.id } }),
     prisma.notification.deleteMany({ where: { userId: user.id } }),
+    prisma.aiReport.deleteMany({ where: { userId: user.id } }),
     prisma.habit.deleteMany({ where: { userId: user.id } }),
     prisma.checkIn.deleteMany({ where: { userId: user.id } }),
   ]);

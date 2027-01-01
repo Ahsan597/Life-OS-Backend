@@ -24,6 +24,10 @@ const schema = z.object({
   // "log" is a placeholder that writes emails to the log; see services/mailer.js.
   MAIL_TRANSPORT: z.enum(["log"]).default("log"),
   MAIL_FROM: z.string().default("Life OS <no-reply@lifeos.local>"),
+  // AI reports: "none" = off, "fake" = placeholder text (no key, no cost).
+  AI_PROVIDER: z.enum(["none", "fake", "groq"]).default("none"),
+  GROQ_API_KEY: z.string().trim().optional(),
+  AI_MODEL: z.string().default("openai/gpt-oss-120b"),
 });
 
 const parsed = schema.safeParse(process.env);
@@ -39,6 +43,13 @@ if (vars.JWT_ACCESS_SECRET === vars.JWT_REFRESH_SECRET) {
 }
 if (vars.NODE_ENV === "production" && !vars.CORS_ORIGIN) {
   throw new Error("CORS_ORIGIN must be set in production");
+}
+
+if (vars.AI_PROVIDER === "groq" && !vars.GROQ_API_KEY) {
+  throw new Error("GROQ_API_KEY must be set when AI_PROVIDER is groq");
+}
+if (vars.NODE_ENV === "production" && vars.AI_PROVIDER === "fake") {
+  throw new Error("AI_PROVIDER=fake is not allowed in production");
 }
 
 const env = {
@@ -57,6 +68,7 @@ const env = {
   rateLimitEnabled: vars.RATE_LIMIT_ENABLED,
   schedulerEnabled: vars.SCHEDULER_ENABLED,
   mail: { transport: vars.MAIL_TRANSPORT, from: vars.MAIL_FROM },
+  ai: { provider: vars.AI_PROVIDER, groqApiKey: vars.GROQ_API_KEY, model: vars.AI_MODEL },
 };
 
 module.exports = env;

@@ -8,6 +8,7 @@ const insightRoutes = require("./insight.routes");
 const predictionRoutes = require("./prediction.routes");
 const userRoutes = require("./user.routes");
 const notificationRoutes = require("./notification.routes");
+const aiRoutes = require("./ai.routes");
 const exportRoutes = require("./export.routes");
 
 const router = express.Router();
@@ -21,6 +22,7 @@ router.use("/insights", insightRoutes);
 router.use("/predictions", predictionRoutes);
 router.use("/users", userRoutes);
 router.use("/notifications", notificationRoutes);
+router.use("/ai", aiRoutes);
 router.use("/export", exportRoutes);
 
 module.exports = router;
